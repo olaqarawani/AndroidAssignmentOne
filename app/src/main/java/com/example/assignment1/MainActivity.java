@@ -129,16 +129,16 @@ public class MainActivity extends AppCompatActivity implements TripAdapter.OnTri
     public void onTripClick(int position) {
         Trip clicked = filteredTrips.get(position);
 
-        Intent i = new Intent(MainActivity.this, TripDetailsActivity.class);
-        i.putExtra("trip_id", clicked.id);
-        i.putExtra("title", clicked.title);
-        i.putExtra("destination", clicked.destination);
-        i.putExtra("date", clicked.date);
-        i.putExtra("type", clicked.type);
-        i.putExtra("needHotel", clicked.needHotel);
-        i.putExtra("notificationsOn", clicked.notificationsOn);
+        Intent intent = new Intent(MainActivity.this, TripDetailsActivity.class);
+        intent.putExtra("trip_id", clicked.id);
+        intent.putExtra("title", clicked.title);
+        intent.putExtra("destination", clicked.destination);
+        intent.putExtra("date", clicked.date);
+        intent.putExtra("type", clicked.type);
+        intent.putExtra("needHotel", clicked.needHotel);
+        intent.putExtra("notificationsOn", clicked.notificationsOn);
 
-        startActivity(i);
+        startActivity(intent);
     }
 
 
