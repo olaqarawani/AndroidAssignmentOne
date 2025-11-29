@@ -50,14 +50,12 @@ public class MainActivity extends AppCompatActivity implements TripAdapter.OnTri
         adapter = new TripAdapter(filteredTrips, this);
         recyclerView.setAdapter(adapter);
 
-        // restore search text after rotation
         if (savedInstanceState != null) {
             String searchText = savedInstanceState.getString(KEY_SEARCH_TEXT, "");
             edtSearch.setText(searchText);
             filterTrips(searchText);
         }
 
-        // Add Trip button
         btnAdd.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -67,7 +65,6 @@ public class MainActivity extends AppCompatActivity implements TripAdapter.OnTri
             }
         });
 
-        // Search listener
         edtSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -93,14 +90,12 @@ public class MainActivity extends AppCompatActivity implements TripAdapter.OnTri
         adapter.notifyDataSetChanged();
     }
 
-    // ===== SharedPreferences =====
 
     private void loadTripsFromPrefs() {
         allTrips.clear();
         SharedPreferences prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         Set<String> set = prefs.getStringSet(KEY_TRIPS, new HashSet<String>());
         for (String s : set) {
-            // id|title|destination|date|type|needHotel|notificationsOn
             String[] parts = s.split("\\|");
             if (parts.length == 7) {
                 Trip t = new Trip(
@@ -132,13 +127,20 @@ public class MainActivity extends AppCompatActivity implements TripAdapter.OnTri
 
     @Override
     public void onTripClick(int position) {
-        // نجيب التريب الحقيقي من allTrips عبر id
         Trip clicked = filteredTrips.get(position);
-        Intent i = new Intent(MainActivity.this, AddEditTripActivity.class);
-        i.putExtra("mode", "edit");
+
+        Intent i = new Intent(MainActivity.this, TripDetailsActivity.class);
         i.putExtra("trip_id", clicked.id);
+        i.putExtra("title", clicked.title);
+        i.putExtra("destination", clicked.destination);
+        i.putExtra("date", clicked.date);
+        i.putExtra("type", clicked.type);
+        i.putExtra("needHotel", clicked.needHotel);
+        i.putExtra("notificationsOn", clicked.notificationsOn);
+
         startActivity(i);
     }
+
 
     @Override
     public void onTripLongClick(int position) {

@@ -7,7 +7,7 @@ public class Trip {
     public String title;
     public String destination;
     public String date;
-    public String type;          // "Leisure" or "Business"
+    public String type;
     public boolean needHotel;
     public boolean notificationsOn;
 

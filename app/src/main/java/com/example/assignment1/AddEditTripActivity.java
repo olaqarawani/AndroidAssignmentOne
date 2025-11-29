@@ -15,6 +15,7 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -33,15 +34,17 @@ public class AddEditTripActivity extends AppCompatActivity {
     private CheckBox cbNeedHotel;
     private Switch swNotifications;
 
-    private String mode;           // "add" or "edit"
-    private String editingTripId;  // ID of trip when editing
+    private String mode;
+    private String editingTripId;
+
+    private String origTitle, origDest, origDate, origType;
+    private boolean origNeedHotel, origNotificationsOn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_edit_trip);
 
-        // ===== Bind Views =====
         edtTitle = findViewById(R.id.edtTitle);
         edtDestination = findViewById(R.id.edtDestination);
         txtDate = findViewById(R.id.txtDate);
@@ -56,7 +59,6 @@ public class AddEditTripActivity extends AppCompatActivity {
         cbNeedHotel = findViewById(R.id.cbNeedHotel);
         swNotifications = findViewById(R.id.swNotifications);
 
-        // ===== Determine mode (add or edit) =====
         mode = getIntent().getStringExtra("mode");
         if (mode == null) mode = "add";
 
@@ -65,7 +67,6 @@ public class AddEditTripActivity extends AppCompatActivity {
             loadTripAndFillForm();
         }
 
-        // ===== Date Picker =====
         btnPickDate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -73,12 +74,10 @@ public class AddEditTripActivity extends AppCompatActivity {
             }
         });
 
-        // ===== Save button =====
         btnSave.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 saveTrip();
-                finish();
             }
         });
     }
@@ -103,17 +102,39 @@ public class AddEditTripActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    // ===== Save Trip =====
     private void saveTrip() {
         String title = edtTitle.getText().toString().trim();
         String dest = edtDestination.getText().toString().trim();
         String date = txtDate.getText().toString().trim();
 
-        // get type from selected radio button
-        String type = "";
-        if (rbfamily.isChecked()) type = "Family/Personal";
-        else if (rbschool.isChecked()) type = "School";
-        else type = "Business";
+        if (title.equals("")) {
+            Toast.makeText(this, "Please enter a trip title", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (dest.equals("")) {
+            Toast.makeText(this, "Please enter a destination", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (date.equals("") || date.equals("No date selected")) {
+            Toast.makeText(this, "Please pick a date", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!rbfamily.isChecked() && !rbschool.isChecked() && !rbBusiness.isChecked()) {
+            Toast.makeText(this, "Please choose a trip type", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String type;
+        if (rbfamily.isChecked()) {
+            type = "Family/Personal";
+        } else if (rbschool.isChecked()) {
+            type = "School";
+        } else {
+            type = "Business";
+        }
 
         boolean needHotel = cbNeedHotel.isChecked();
         boolean notificationsOn = swNotifications.isChecked();
@@ -124,8 +145,24 @@ public class AddEditTripActivity extends AppCompatActivity {
             String id = UUID.randomUUID().toString();
             Trip t = new Trip(id, title, dest, date, type, needHotel, notificationsOn);
             trips.add(t);
-        }
-        else if (mode.equals("edit") && editingTripId != null) {
+            MainActivity.saveTripsToPrefs(this, trips);
+            Toast.makeText(this, "Trip added successfully", Toast.LENGTH_SHORT).show();
+        } else if (mode.equals("edit") && editingTripId != null) {
+
+            boolean changed = false;
+
+            if (!title.equals(origTitle)) changed = true;
+            if (!dest.equals(origDest)) changed = true;
+            if (!date.equals(origDate)) changed = true;
+            if (!type.equals(origType)) changed = true;
+            if (needHotel != origNeedHotel) changed = true;
+            if (notificationsOn != origNotificationsOn) changed = true;
+
+            if (!changed) {
+                finish();
+                return;
+            }
+
             for (Trip t : trips) {
                 if (t.id.equals(editingTripId)) {
                     t.title = title;
@@ -137,12 +174,13 @@ public class AddEditTripActivity extends AppCompatActivity {
                     break;
                 }
             }
+            MainActivity.saveTripsToPrefs(this, trips);
+            Toast.makeText(this, "Trip updated successfully", Toast.LENGTH_SHORT).show();
         }
 
-        MainActivity.saveTripsToPrefs(this, trips);
+        finish();
     }
 
-    // ===== Load Data into Form when Editing =====
     private void loadTripAndFillForm() {
         List<Trip> trips = loadAllTrips();
         for (Trip t : trips) {
@@ -163,12 +201,18 @@ public class AddEditTripActivity extends AppCompatActivity {
                 cbNeedHotel.setChecked(t.needHotel);
                 swNotifications.setChecked(t.notificationsOn);
 
+                origTitle = t.title;
+                origDest = t.destination;
+                origDate = t.date;
+                origType = t.type;
+                origNeedHotel = t.needHotel;
+                origNotificationsOn = t.notificationsOn;
+
                 break;
             }
         }
     }
 
-    // ===== Load all Trips from SharedPreferences =====
     private List<Trip> loadAllTrips() {
         List<Trip> list = new ArrayList<>();
 
@@ -176,7 +220,6 @@ public class AddEditTripActivity extends AppCompatActivity {
         Set<String> set = prefs.getStringSet(MainActivity.KEY_TRIPS, new HashSet<String>());
 
         for (String s : set) {
-            // Format: id|title|destination|date|type|needHotel|notificationsOn
             String[] p = s.split("\\|");
             if (p.length == 7) {
                 list.add(new Trip(
