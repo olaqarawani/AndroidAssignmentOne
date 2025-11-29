@@ -5,74 +5,75 @@
 
     <LinearLayout
         android:orientation="vertical"
-        android:padding="20dp"
+        android:padding="16dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
         <TextView
             android:id="@+id/txtDetailsTitle"
             android:text="Trip Details"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:textColor="#5E2A7A"
-            android:layout_marginBottom="16dp"
+            android:textSize="24sp"
+            android:layout_marginBottom="20dp"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textStyle="bold"
+            android:textColor="#752385"
+            android:layout_gravity="center"
+
+            />
 
         <LinearLayout
             android:orientation="vertical"
-            android:padding="18dp"
-            android:background="#EFE6F7"
-            android:elevation="4dp"
+            android:padding="12dp"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp">
+            android:layout_height="wrap_content">
 
             <TextView
                 android:id="@+id/txtDetailTitle"
-                android:textSize="20sp"
-                android:textStyle="bold"
                 android:text="Title:"
+                android:textSize="18sp"
+                android:layout_marginBottom="12dp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"/>
 
             <TextView
                 android:id="@+id/txtDetailDestination"
-                android:layout_marginTop="10dp"
-                android:textSize="18sp"
                 android:text="Destination:"
+                android:textSize="18sp"
+                android:layout_marginBottom="12dp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"/>
 
             <TextView
                 android:id="@+id/txtDetailDate"
-                android:layout_marginTop="10dp"
-                android:textSize="18sp"
                 android:text="Date:"
+                android:textSize="18sp"
+                android:layout_marginBottom="12dp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"/>
 
             <TextView
                 android:id="@+id/txtDetailType"
-                android:layout_marginTop="10dp"
-                android:textSize="18sp"
                 android:text="Type:"
+                android:textSize="18sp"
+                android:layout_marginBottom="12dp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"/>
 
             <TextView
                 android:id="@+id/txtDetailHotel"
-                android:layout_marginTop="10dp"
-                android:textSize="18sp"
                 android:text="Book Hotel Room:"
+                android:textSize="18sp"
+                android:layout_marginBottom="12dp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"/>
 
             <TextView
                 android:id="@+id/txtDetailNotifications"
-                android:layout_marginTop="10dp"
-                android:textSize="18sp"
                 android:text="Notifications:"
+                android:textSize="18sp"
+                android:layout_marginBottom="12dp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"/>
 
@@ -81,12 +82,8 @@
         <Button
             android:id="@+id/btnEditTrip"
             android:text="Edit Trip"
-            android:textSize="18sp"
-            android:background="#7D3FC2"
-            android:textColor="#FFFFFF"
-            android:padding="12dp"
+            android:layout_marginTop="20dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
-
     </LinearLayout>
 </ScrollView>
